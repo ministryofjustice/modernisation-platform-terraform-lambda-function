@@ -32,13 +32,13 @@ data "aws_iam_policy_document" "combined-assume-role-policy" {
 resource "aws_iam_role" "this" {
   count              = var.create_role ? 1 : 0
   assume_role_policy = data.aws_iam_policy_document.combined-assume-role-policy[0].json
-  name               = var.role_name != null && var.role_name != "" ? var.role_name : var.function_name
+  name               = coalesce(var.role_name, var.function_name)
   tags               = var.tags
 }
 
 resource "aws_iam_policy" "policy_from_json" {
   count  = var.create_role && var.policy_json_attached ? 1 : 0
-  name   = var.policy_name != null && var.policy_name != "" ? var.policy_name : (var.role_name != null && var.role_name != "" ? var.role_name : var.function_name)
+  name   = coalesce(var.policy_name, var.role_name, var.function_name)
   policy = var.policy_json
   tags   = var.tags
 }
